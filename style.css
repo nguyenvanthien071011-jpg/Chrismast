@@ -1,0 +1,194 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #060913;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #f8fafc;
+    }
+    #canvas-container {
+      width: 100%;
+      height: 100%;
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+    }
+    .glass {
+      background: rgba(15, 23, 42, 0.75);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(251, 191, 36, 0.3);
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .float-slow { animation: floatSlow 3.5s ease-in-out infinite; }
+    .confetti-piece {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      z-index: 100;
+      pointer-events: none;
+      animation: confettiFall 2.2s ease-out forwards;
+    }
+    @keyframes confettiFall {
+      0% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; }
+      100% { transform: translate(var(--tx), var(--ty)) rotate(720deg) scale(0.3); opacity: 0; }
+    }
+
+
+/* Nâng cấp responsive và trạng thái tương tác */
+button, input { -webkit-tap-highlight-color: transparent; }
+button { touch-action: manipulation; }
+#canvas-container canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+#search-results { z-index: 35; }
+#search-results button:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid #fbbf24; outline-offset: 2px; }
+#music-btn[aria-pressed="true"] { background: rgba(245, 158, 11, .22); border-color: rgba(251, 191, 36, .7); }
+#effects-btn[aria-pressed="false"] { opacity: .65; }
+#intro-overlay { overflow-y: auto; }
+#wish-card { max-height: min(88dvh, 680px); overflow-y: auto; }
+@media (max-width: 640px) {
+  .topbar, body > .fixed.top-4 { gap: 8px; }
+  body > .fixed.top-4 { top: 8px; left: 8px; right: 8px; }
+  body > .fixed.top-4 > div:first-child { padding: 8px 10px; gap: 8px; }
+  body > .fixed.top-4 > div:first-child > span { font-size: 20px; }
+  body > .fixed.top-4 > div:first-child .text-sm { font-size: 12px; }
+  body > .fixed.top-4 > div:first-child .text-\[11px\] { font-size: 9px; }
+  body > .fixed.top-4 > div:last-child { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; gap: 5px; }
+  #search-input { width: 100%; min-width: 0; font-size: 12px; padding: 10px; }
+  #camera-home-btn, #effects-btn, #music-btn { padding: 9px 8px; font-size: 10px; white-space: nowrap; }
+  #search-results { width: min(78vw, 320px); }
+  body > .fixed.bottom-4 { left: 8px; bottom: 8px; font-size: 9px; padding: 7px 9px; max-width: calc(100vw - 16px); }
+  #intro-overlay .glass { padding: 22px 18px; }
+  #intro-overlay h1 { font-size: 25px; }
+  #wish-modal { padding: 12px; }
+  #wish-card { padding: 22px 16px 16px; border-radius: 22px; }
+  #wish-name { font-size: 21px; padding: 0 22px; }
+  #wish-text { font-size: 13px; }
+}
+@media (max-width: 370px) {
+  body > .fixed.top-4 > div:first-child { width: 100%; }
+  body > .fixed.top-4 > div:last-child { grid-template-columns: minmax(0, 1fr) auto auto; }
+  #camera-home-btn { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+}
+
+
+/* Trình phát Last Christmas từ YouTube */
+.music-panel {
+  position: fixed;
+  z-index: 45;
+  right: 16px;
+  bottom: 16px;
+  width: min(340px, calc(100vw - 32px));
+  padding: 10px;
+  border: 1px solid rgba(251, 191, 36, .45);
+  border-radius: 16px;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, .45);
+}
+.music-panel[hidden] { display: none; }
+.music-panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: #fcd34d;
+  font-size: 12px;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+#close-music-player {
+  border: 0;
+  border-radius: 8px;
+  padding: 3px 8px;
+  color: #e2e8f0;
+  background: rgba(255,255,255,.1);
+  cursor: pointer;
+}
+#youtube-player-wrap {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #000;
+}
+#youtube-player-wrap iframe { display: block; width: 100%; height: 100%; border: 0; }
+@media (max-width: 640px) {
+  .music-panel { right: 8px; bottom: 8px; width: min(300px, calc(100vw - 16px)); }
+}
+
+.music-hint{margin-top:7px;color:#cbd5e1;font-size:10px;line-height:1.4}
+
+
+/* ===== GIAO DIEN GIANG SINH - WINTER PREMIUM ===== */
+:root { --xmas-gold:#f6d782; --xmas-red:#a83243; --xmas-green:#174b3b; --xmas-ice:#c9e8f4; }
+body {
+  background: radial-gradient(ellipse at 12% 8%,rgba(170,48,63,.20),transparent 34%),
+              radial-gradient(ellipse at 88% 88%,rgba(26,105,82,.18),transparent 36%),#050914;
+}
+.glass {
+  background:linear-gradient(145deg,rgba(13,25,39,.88),rgba(15,22,36,.72));
+  border:1px solid rgba(246,215,130,.32);
+  box-shadow:0 12px 38px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.06);
+  backdrop-filter:blur(18px) saturate(135%);
+}
+body > .fixed.top-4 { align-items:flex-start; }
+body > .fixed.top-4 > div:first-child { border-radius:18px;padding:11px 16px; }
+body > .fixed.top-4 > div:first-child > span { filter:drop-shadow(0 0 9px rgba(246,215,130,.42)); }
+#member-count { letter-spacing:.025em; }
+#search-input { border-color:rgba(201,232,244,.20);transition:border-color .2s,box-shadow .2s,background .2s; }
+#search-input:focus { border-color:rgba(246,215,130,.8);box-shadow:0 0 0 3px rgba(246,215,130,.12);background:rgba(9,17,29,.94); }
+#camera-home-btn,#effects-btn,#music-btn { min-height:38px;border-radius:12px;transition:transform .18s,background .18s,border-color .18s; }
+#camera-home-btn:hover,#effects-btn:hover,#music-btn:hover { transform:translateY(-2px); }
+#music-btn[aria-pressed="true"] { color:#ffe5a3;background:linear-gradient(135deg,rgba(168,50,67,.35),rgba(246,180,67,.20));box-shadow:0 0 20px rgba(246,180,67,.12); }
+#intro-overlay {
+  background:radial-gradient(ellipse at 50% 25%,rgba(30,100,76,.24),transparent 45%),
+             radial-gradient(ellipse at 50% 100%,rgba(168,50,67,.22),transparent 55%),rgba(3,8,18,.96);
+}
+#intro-overlay .glass {
+  position:relative;overflow:hidden;border-radius:30px;padding:clamp(24px,5vw,38px);
+  background:linear-gradient(150deg,rgba(12,37,34,.94),rgba(26,20,34,.94) 65%,rgba(62,25,38,.9));
+  border:1px solid rgba(246,215,130,.55);
+  box-shadow:0 24px 90px rgba(0,0,0,.55),0 0 55px rgba(246,215,130,.08);
+}
+#intro-overlay .glass:before { content:"✦  ❄  ✧  ❄  ✦";display:block;color:rgba(246,215,130,.55);letter-spacing:.55em;font-size:11px;margin-bottom:14px; }
+#intro-overlay h1 { letter-spacing:.08em;text-shadow:0 5px 24px rgba(246,180,67,.18); }
+#intro-overlay .text-5xl { filter:drop-shadow(0 0 18px rgba(246,215,130,.28)); }
+#enter-btn { border:1px solid rgba(255,235,190,.42);box-shadow:0 9px 28px rgba(168,50,67,.24); }
+#wish-modal { background:radial-gradient(ellipse at center,rgba(15,50,43,.58),rgba(2,6,16,.84)); }
+#wish-card {
+  border:1px solid rgba(246,215,130,.65);
+  background:radial-gradient(ellipse at 50% 0%,rgba(246,215,130,.10),transparent 48%),
+             linear-gradient(145deg,rgba(10,34,31,.97),rgba(19,21,35,.97) 68%,rgba(47,22,34,.96));
+  box-shadow:0 24px 80px rgba(0,0,0,.55),0 0 45px rgba(246,215,130,.09);
+}
+#wish-badge { border:1px solid rgba(246,215,130,.25);background:rgba(246,180,67,.12); }
+#wish-name { color:#ffe8ae;text-shadow:0 3px 18px rgba(246,215,130,.14); }
+#wish-text { border-color:rgba(201,232,244,.18);background:rgba(4,14,25,.55);line-height:1.8; }
+#focus-wish-btn,#next-wish-btn { border-radius:13px;transition:transform .18s,background .18s; }
+#focus-wish-btn:hover,#next-wish-btn:hover { transform:translateY(-2px); }
+.music-panel {
+  width:min(370px,calc(100vw - 32px));padding:13px;border-radius:19px;
+  background:linear-gradient(145deg,rgba(10,28,34,.96),rgba(22,19,33,.96));
+  border-color:rgba(246,215,130,.58);
+  box-shadow:0 18px 55px rgba(0,0,0,.55),0 0 28px rgba(246,215,130,.10);
+}
+.music-panel-heading { font-size:12px;line-height:1.45; }
+#youtube-player-wrap { background:#050505;border:1px solid rgba(255,255,255,.10); }
+.music-footer { display:flex;align-items:center;justify-content:space-between;gap:10px; }
+.music-hint { font-size:10px;color:#c6d3df; }
+.music-youtube-link { flex:0 0 auto;color:#ffe4a0;font-size:10px;font-weight:800;text-decoration:none;border:1px solid rgba(246,215,130,.35);border-radius:999px;padding:6px 9px; }
+.music-youtube-link:hover { background:rgba(246,215,130,.12); }
+body > .fixed.bottom-4 { border-radius:13px;border-color:rgba(201,232,244,.22); }
+@media (max-width:640px) {
+  body > .fixed.top-4 { align-items:stretch; }
+  body > .fixed.top-4 > div:first-child { border-radius:15px; }
+  body > .fixed.top-4 > div:last-child { display:grid;grid-template-columns:minmax(0,1fr) auto auto auto; }
+  #search-input { min-height:38px; }
+  .music-panel { width:min(340px,calc(100vw - 16px)); }
+  #wish-card { border-radius:23px; }
+}
+@media (max-width:370px) { .music-footer { align-items:flex-start;flex-direction:column; } }
